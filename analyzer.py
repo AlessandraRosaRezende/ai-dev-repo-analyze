@@ -1,7 +1,7 @@
 import requests
 from transformers import pipeline
 
-summarizer = pipeline("summarization")
+summarizer = pipeline("text-generation", model="distilgpt2")
 
 def extract_repo_info(url):
     parts = url.strip().split("/")
@@ -73,15 +73,81 @@ def detect_project_type(languages, technologies):
     return "Projeto de Software"
 
 
-def summarize_project(readme):
+def summarize_project(readme, repo, languages, technologies):
 
-    text = readme[:1000]
+    if is_readme_useless(readme):
+        # fallback inteligente
+        return generate_fallback_summary(repo, languages, technologies)
+
+    cleaned = clean_readme(readme)
+
+    prompt = f"""
+Explique de forma simples o que este projeto faz:
+
+{cleaned}
+
+Resposta:
+"""
 
     result = summarizer(
-        text,
-        max_length=120,
-        min_length=40,
-        do_sample=False
+        prompt,
+        max_new_tokens=120,
+        temperature=0.3
     )
 
-    return result[0]["summary_text"]
+    return result[0]["generated_text"].split("Resposta:")[-1].strip()
+
+def clean_readme(text):
+    lines = text.split("\n")
+
+    cleaned = []
+
+    for line in lines:
+        line = line.strip()
+
+        # remove linhas inúteis
+        if len(line) < 20:
+            continue
+
+        if "yarn" in line.lower():
+            continue
+
+        if "npm" in line.lower():
+            continue
+
+        if "http" in line.lower():
+            continue
+
+        cleaned.append(line)
+
+    return "\n".join(cleaned[:30])
+
+def is_readme_useless(text):
+    keywords = [
+        "create react app",
+        "yarn start",
+        "yarn build",
+        "npm start",
+        "available scripts"
+    ]
+
+    text_lower = text.lower()
+
+    score = sum(1 for k in keywords if k in text_lower)
+
+    return score >= 2
+
+def generate_fallback_summary(repo, languages, technologies):
+
+    lang = ", ".join(languages) if languages else "tecnologias diversas"
+    tech = ", ".join(technologies) if technologies else ""
+
+    return f"""
+Este projeto chamado "{repo}" é uma aplicação desenvolvida utilizando {lang}.
+Ele utiliza tecnologias como {tech} e tem como objetivo implementar funcionalidades
+relacionadas ao seu domínio específico, possivelmente envolvendo interface interativa
+ou manipulação de dados.
+
+A estrutura sugere que se trata de um projeto voltado para aprendizado ou prática
+de desenvolvimento utilizando essas tecnologias.
+""".strip()

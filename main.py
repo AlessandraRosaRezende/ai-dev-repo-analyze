@@ -32,7 +32,7 @@ def analyze_repo(url):
 
     project_type = detect_project_type(languages, technologies)
 
-    summary = summarize_project(readme)
+    summary = summarize_project(readme, repo, languages, technologies)
 
     documentation = generate_documentation(
         repo,

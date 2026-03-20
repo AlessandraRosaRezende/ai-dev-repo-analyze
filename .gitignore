@@ -1,0 +1,40 @@
+# Ambiente virtual
+venv/
+.env/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Logs
+*.log
+
+# Arquivos do sistema (Mac)
+.DS_Store
+
+# VS Code
+.vscode/
+
+# Arquivos temporários
+*.tmp
+
+# HuggingFace / modelos baixados (IMPORTANTE!)
+*.bin
+*.safetensors
+.cache/
+
+# Jupyter (caso use depois)
+.ipynb_checkpoints/
+
+# Arquivos locais de configuração
+.env.local
+.env.*
+
+# Build
+build/
+dist/
+
+# Outros
+*.sqlite3

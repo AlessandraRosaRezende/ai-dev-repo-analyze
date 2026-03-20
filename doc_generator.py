@@ -1,8 +1,6 @@
 def generate_documentation(repo, project_type, languages, technologies, summary):
 
     doc = f"""
-# Documentação automática
-
 ## Projeto
 {repo}
 
